@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">YouTube Shorts Auto Scroller</string>
+    <string name="accessibility_service_label">YT Shorts Auto Scroller</string>
+    <string name="accessibility_service_description">Monitors YouTube Shorts playback progress and performs an upward swipe when a Short finishes.</string>
+</resources>
