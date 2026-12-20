@@ -24,11 +24,33 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Locate or extract Android project
+        id: locate
+        run: |
+          if [ -z "$(find . -maxdepth 4 -name 'settings.gradle.kts' -o -name 'settings.gradle' | head -n 1)" ]; then
+            ZIP=$(find . -maxdepth 2 -name '*android*.zip' | head -n 1)
+            if [ -n "$ZIP" ]; then
+              echo "Found zip: $ZIP — extracting..."
+              mkdir -p extracted_android
+              unzip -o "$ZIP" -d extracted_android
+            fi
+          fi
+          SETTINGS=$(find . -maxdepth 5 -name 'settings.gradle.kts' -o -name 'settings.gradle' | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "ERROR: Could not find settings.gradle.kts anywhere in the repository!"
+            ls -la
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Using project directory: $PROJECT_DIR"
+
       - name: Build Debug APK
+        working-directory: ${{ steps.locate.outputs.project_dir }}
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: youtube-shorts-auto-scroller-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
